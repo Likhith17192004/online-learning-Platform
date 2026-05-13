@@ -46,19 +46,54 @@ learnflow/
 
 ### Prerequisites
 - Java 17+
-- Maven 3.8+
+- **No Maven install required** if you use the included **Maven Wrapper** (`mvnw` / `mvnw.cmd`).
 
-### Steps
+### Steps (Maven Wrapper — recommended)
 
 ```bash
-# Clone or unzip the project
 cd learnflow
+chmod +x mvnw   # macOS / Linux only
+./mvnw spring-boot:run
+```
 
-# Run with H2 (no setup needed — works out of the box)
+Windows (PowerShell):
+
+```powershell
+cd learnflow
+.\mvnw.cmd spring-boot:run
+```
+
+### Steps (system Maven, optional)
+
+```bash
+cd learnflow
 mvn spring-boot:run
 ```
 
 Open **http://localhost:8080** in your browser.
+
+---
+
+## ☁️ Deploy on Railway (GitHub + Docker)
+
+The repo root includes a `Dockerfile` that builds with **`./mvnw`** inside Linux, so Railway does **not** need Maven on your laptop.
+
+1. Push the repo to GitHub (include `learnflow/mvnw`, `learnflow/mvnw.cmd`, and `learnflow/.mvn/`).
+2. Railway → **New Project** → **Deploy from GitHub** → select the repo.
+3. Create a public **HTTP** service from the same deployment; Railway injects **`PORT`** (the app uses `server.port=${PORT:8080}`).
+
+**Optional MySQL** (persistent data; same Railway project):
+
+- Add Railway’s **MySQL** plugin.
+- On the **web** service, add variables referencing the MySQL service, for example:
+  - `SPRING_DATASOURCE_URL` = `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC`
+  - `SPRING_DATASOURCE_USERNAME` = `${{MySQL.MYSQLUSER}}`
+  - `SPRING_DATASOURCE_PASSWORD` = `${{MySQL.MYSQLPASSWORD}}`
+  - `SPRING_JPA_HIBERNATE_DDL_AUTO` = `update`
+
+Without MySQL, the app still runs using **in-memory H2** (OK for demos; data is lost when the instance restarts).
+
+See the root [README.md](../README.md) for the same steps in plain language.
 
 ### H2 Console (inspect the database)
 Visit: **http://localhost:8080/h2-console**
